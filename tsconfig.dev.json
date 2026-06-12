@@ -3,15 +3,15 @@
   "compilerOptions": {
     "alwaysStrict": true,
     "declaration": true,
-    "esModuleInterop": false,
+    "esModuleInterop": true,
     "experimentalDecorators": true,
     "inlineSourceMap": true,
     "inlineSources": true,
     "lib": [
-      "es2020"
+      "es2022"
     ],
     "module": "CommonJS",
-    "noEmitOnError": false,
+    "noEmitOnError": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": true,
     "noImplicitReturns": true,
@@ -23,7 +23,7 @@
     "strictNullChecks": true,
     "strictPropertyInitialization": true,
     "stripInternal": true,
-    "target": "ES2020",
+    "target": "ES2022",
     "types": [
       "conventional-changelog-config-spec",
       "ini",
@@ -32,7 +32,8 @@
       "parse-conflict-json",
       "semver",
       "yargs"
-    ]
+    ],
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts",
@@ -41,7 +42,6 @@
     "projenrc/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "docusaurus/**/*"
+    "node_modules"
   ]
 }

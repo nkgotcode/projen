@@ -1,4 +1,4 @@
-import * as fs from "fs";
+import type * as fs from "fs";
 import { posix, win32 } from "path";
 import { TestProject } from "./util";
 import { JsonFile } from "../src/json";
@@ -345,48 +345,59 @@ describe("assertExecutablePermissions", () => {
     // Mock the platform to be "linux"
     Object.defineProperty(process, "platform", { value: "linux" });
 
-    // Mock the fs.accessSync function to not throw for executable permissions
-    jest.spyOn(fs, "accessSync").mockImplementation((_path, mode) => {
-      if (mode === fs.constants.X_OK) {
-        return;
-      } else {
-        throw new Error();
-      }
-    });
+    // Mock the fs module
+    jest.mock("fs", () => ({
+      ...jest.requireActual("fs"),
+      accessSync: (_path: string, mode: number) => {
+        if (mode !== jest.requireActual<typeof fs>("fs").constants.X_OK) {
+          throw new Error();
+        }
+      },
+    }));
 
-    expect(assertExecutablePermissions(filePath, true)).toBe(true);
+    // Re-require to pick up mock
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { assertExecutablePermissions: fn } = require("../src/util");
+    expect(fn(filePath, true)).toBe(true);
+    jest.unmock("fs");
   });
 
   test("returns false when shouldBeExecutable is true but file is not executable", () => {
     // Mock the platform to be "linux"
     Object.defineProperty(process, "platform", { value: "linux" });
 
-    // Mock the fs.accessSync function to return non-executable permissions
-    jest.spyOn(fs, "accessSync").mockImplementation((_path, mode) => {
-      if (mode === fs.constants.X_OK) {
-        throw new Error();
-      } else {
-        return;
-      }
-    });
+    jest.mock("fs", () => ({
+      ...jest.requireActual("fs"),
+      accessSync: (_path: string, mode: number) => {
+        if (mode === jest.requireActual<typeof fs>("fs").constants.X_OK) {
+          throw new Error();
+        }
+      },
+    }));
 
-    expect(assertExecutablePermissions(filePath, true)).toBe(false);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { assertExecutablePermissions: fn } = require("../src/util");
+    expect(fn(filePath, true)).toBe(false);
+    jest.unmock("fs");
   });
 
   test("returns false when shouldBeExecutable is false but file is executable", () => {
     // Mock the platform to be "linux"
     Object.defineProperty(process, "platform", { value: "linux" });
 
-    // Mock the fs.accessSync function to return executable permissions
-    jest.spyOn(fs, "accessSync").mockImplementation((_path, mode) => {
-      if (mode === fs.constants.X_OK) {
-        return;
-      } else {
-        throw new Error();
-      }
-    });
+    jest.mock("fs", () => ({
+      ...jest.requireActual("fs"),
+      accessSync: (_path: string, mode: number) => {
+        if (mode !== jest.requireActual<typeof fs>("fs").constants.X_OK) {
+          throw new Error();
+        }
+      },
+    }));
 
-    expect(assertExecutablePermissions(filePath, false)).toBe(false);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { assertExecutablePermissions: fn } = require("../src/util");
+    expect(fn(filePath, false)).toBe(false);
+    jest.unmock("fs");
   });
 });
 

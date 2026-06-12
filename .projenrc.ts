@@ -127,14 +127,6 @@ const project = new JsiiProject({
   projenrcTs: true,
   projectTree: true,
 
-  // Disable interop since it's disabled available in jsii
-  tsconfigDev: {
-    compilerOptions: {
-      esModuleInterop: false,
-    },
-    exclude: ["docusaurus/**/*"],
-  },
-
   jestOptions: {
     // makes it very hard to iterate with jest --watch
     coverageText: false,

@@ -4187,6 +4187,7 @@ const constructLibraryOptions: cdk.ConstructLibraryOptions = { ... }
 | <code><a href="#projen.cdk.ConstructLibraryOptions.property.publishToPypi">publishToPypi</a></code> | <code><a href="#projen.cdk.JsiiPythonTarget">JsiiPythonTarget</a></code> | Publish to pypi. |
 | <code><a href="#projen.cdk.ConstructLibraryOptions.property.python">python</a></code> | <code><a href="#projen.cdk.JsiiPythonTarget">JsiiPythonTarget</a></code> | *No description.* |
 | <code><a href="#projen.cdk.ConstructLibraryOptions.property.rootdir">rootdir</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#projen.cdk.ConstructLibraryOptions.property.validateTsconfig">validateTsconfig</a></code> | <code><a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a></code> | Level of tsconfig validation jsii should perform on the user-provided tsconfig. |
 | <code><a href="#projen.cdk.ConstructLibraryOptions.property.catalog">catalog</a></code> | <code><a href="#projen.cdk.Catalog">Catalog</a></code> | Libraries will be picked up by the construct catalog when they are published to npm as jsii modules and will be published under:. |
 
 ---
@@ -6708,6 +6709,24 @@ public readonly rootdir: string;
 
 ---
 
+##### `validateTsconfig`<sup>Optional</sup> <a name="validateTsconfig" id="projen.cdk.ConstructLibraryOptions.property.validateTsconfig"></a>
+
+```typescript
+public readonly validateTsconfig: ValidateTsconfig;
+```
+
+- *Type:* <a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a>
+- *Default:* ValidateTsconfig.STRICT
+
+Level of tsconfig validation jsii should perform on the user-provided tsconfig.
+
+Only relevant when the project synthesizes its own tsconfig
+(i.e. `disableTsconfig` is not set on the TypeScriptProject).
+
+> [https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig](https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig)
+
+---
+
 ##### `catalog`<sup>Optional</sup> <a name="catalog" id="projen.cdk.ConstructLibraryOptions.property.catalog"></a>
 
 ```typescript
@@ -6863,6 +6882,7 @@ const jsiiBuildOptions: cdk.JsiiBuildOptions = { ... }
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.publishToPypi">publishToPypi</a></code> | <code><a href="#projen.cdk.JsiiPythonTarget">JsiiPythonTarget</a></code> | Publish to pypi. |
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.releaseToNpm">releaseToNpm</a></code> | <code>boolean</code> | Whether to publish to npm. |
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.stability">stability</a></code> | <code>string</code> | The stability of the package. |
+| <code><a href="#projen.cdk.JsiiBuildOptions.property.validateTsconfig">validateTsconfig</a></code> | <code><a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a></code> | Level of tsconfig validation jsii should perform on the user-provided tsconfig. |
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.workflowBootstrapSteps">workflowBootstrapSteps</a></code> | <code>projen.github.workflows.Step[]</code> | Additional steps to run before packaging in workflows. |
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.workflowNodeVersion">workflowNodeVersion</a></code> | <code>string</code> | The node version to use in packaging workflows. |
 | <code><a href="#projen.cdk.JsiiBuildOptions.property.workspaceDirectory">workspaceDirectory</a></code> | <code>string</code> | Relative path of the package within the repository. |
@@ -7076,6 +7096,24 @@ public readonly stability: string;
 - *Default:* "stable"
 
 The stability of the package.
+
+---
+
+##### `validateTsconfig`<sup>Optional</sup> <a name="validateTsconfig" id="projen.cdk.JsiiBuildOptions.property.validateTsconfig"></a>
+
+```typescript
+public readonly validateTsconfig: ValidateTsconfig;
+```
+
+- *Type:* <a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a>
+- *Default:* ValidateTsconfig.STRICT
+
+Level of tsconfig validation jsii should perform on the user-provided tsconfig.
+
+Only relevant when the project synthesizes its own tsconfig
+(i.e. `disableTsconfig` is not set on the TypeScriptProject).
+
+> [https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig](https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig)
 
 ---
 
@@ -8037,6 +8075,7 @@ const jsiiProjectOptions: cdk.JsiiProjectOptions = { ... }
 | <code><a href="#projen.cdk.JsiiProjectOptions.property.publishToPypi">publishToPypi</a></code> | <code><a href="#projen.cdk.JsiiPythonTarget">JsiiPythonTarget</a></code> | Publish to pypi. |
 | <code><a href="#projen.cdk.JsiiProjectOptions.property.python">python</a></code> | <code><a href="#projen.cdk.JsiiPythonTarget">JsiiPythonTarget</a></code> | *No description.* |
 | <code><a href="#projen.cdk.JsiiProjectOptions.property.rootdir">rootdir</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#projen.cdk.JsiiProjectOptions.property.validateTsconfig">validateTsconfig</a></code> | <code><a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a></code> | Level of tsconfig validation jsii should perform on the user-provided tsconfig. |
 
 ---
 
@@ -10557,6 +10596,24 @@ public readonly rootdir: string;
 
 ---
 
+##### `validateTsconfig`<sup>Optional</sup> <a name="validateTsconfig" id="projen.cdk.JsiiProjectOptions.property.validateTsconfig"></a>
+
+```typescript
+public readonly validateTsconfig: ValidateTsconfig;
+```
+
+- *Type:* <a href="#projen.cdk.ValidateTsconfig">ValidateTsconfig</a>
+- *Default:* ValidateTsconfig.STRICT
+
+Level of tsconfig validation jsii should perform on the user-provided tsconfig.
+
+Only relevant when the project synthesizes its own tsconfig
+(i.e. `disableTsconfig` is not set on the TypeScriptProject).
+
+> [https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig](https://aws.github.io/jsii/user-guides/lib-author/configuration/#validatetsconfig)
+
+---
+
 ### JsiiPythonTarget <a name="JsiiPythonTarget" id="projen.cdk.JsiiPythonTarget"></a>
 
 #### Initializer <a name="Initializer" id="projen.cdk.JsiiPythonTarget.Initializer"></a>
@@ -10873,6 +10930,51 @@ Returns true if the construct is a TypeScriptProject.
 
 
 ##### `DEPRECATED` <a name="DEPRECATED" id="projen.cdk.Stability.DEPRECATED"></a>
+
+---
+
+
+### ValidateTsconfig <a name="ValidateTsconfig" id="projen.cdk.ValidateTsconfig"></a>
+
+Level of tsconfig validation jsii should perform.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#projen.cdk.ValidateTsconfig.STRICT">STRICT</a></code> | Validates against a strict rule set designed for widespread support and backwards-compatibility. |
+| <code><a href="#projen.cdk.ValidateTsconfig.GENERATED">GENERATED</a></code> | Enforces a tsconfig as if it were generated by jsii. |
+| <code><a href="#projen.cdk.ValidateTsconfig.MINIMAL">MINIMAL</a></code> | Only reject options known to be incompatible with jsii. |
+| <code><a href="#projen.cdk.ValidateTsconfig.OFF">OFF</a></code> | Disables all config validation. |
+
+---
+
+##### `STRICT` <a name="STRICT" id="projen.cdk.ValidateTsconfig.STRICT"></a>
+
+Validates against a strict rule set designed for widespread support and backwards-compatibility.
+
+---
+
+
+##### `GENERATED` <a name="GENERATED" id="projen.cdk.ValidateTsconfig.GENERATED"></a>
+
+Enforces a tsconfig as if it were generated by jsii.
+
+---
+
+
+##### `MINIMAL` <a name="MINIMAL" id="projen.cdk.ValidateTsconfig.MINIMAL"></a>
+
+Only reject options known to be incompatible with jsii.
+
+---
+
+
+##### `OFF` <a name="OFF" id="projen.cdk.ValidateTsconfig.OFF"></a>
+
+Disables all config validation.
+
+Use at your own risk.
 
 ---
 
