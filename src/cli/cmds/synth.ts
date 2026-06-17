@@ -2,9 +2,9 @@ import { spawnSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { DEFAULT_PROJEN_RC_JS_FILENAME } from "../common";
-import * as logging from "../logging";
-import { Project } from "../project";
+import { DEFAULT_PROJEN_RC_JS_FILENAME } from "../../common";
+import * as logging from "../../logging";
+import { Project } from "../../project";
 import type { TaskRuntime } from "../task-runtime";
 
 const projenModule = path.dirname(require.resolve("../../package.json"));

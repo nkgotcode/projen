@@ -1,13 +1,14 @@
+import { spawnSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
-import { Component } from "./component";
-import { JsonFile } from "./json";
-import { warn } from "./logging";
-import type { Project } from "./project";
+import { Component } from "../component";
+import type { IResolver } from "../file";
+import { warn } from "../logging";
+import type { Project } from "../project";
+import type { TasksManifest, TaskSpec } from "./model";
+import { ProjenTaskRunner, type ITaskRunner } from "./runner";
 import type { TaskOptions } from "./task";
 import { Task } from "./task";
-import type { TasksManifest, TaskSpec } from "./task-model";
-import { TaskRuntime } from "./task-runtime";
 
 /**
  * Defines project tasks.
@@ -16,22 +17,21 @@ import { TaskRuntime } from "./task-runtime";
  * synthesized into `.projen/tasks.json`.
  */
 export class Tasks extends Component {
+  /**
+   * The task runner used in this project.
+   */
+  public readonly runner: ITaskRunner;
+
   private readonly _tasks: { [name: string]: Task };
   private readonly _env: { [name: string]: string };
 
   constructor(project: Project) {
     super(project);
 
+    this.runner = new ProjenTaskRunner(this);
+
     this._tasks = {};
     this._env = {};
-
-    new JsonFile(project, TaskRuntime.MANIFEST_FILE, {
-      omitEmpty: true,
-      obj: {
-        tasks: (() => this.renderTasks()) as any,
-        env: (() => this.renderEnv()) as any,
-      } as TasksManifest,
-    });
   }
 
   /**
@@ -110,6 +110,47 @@ export class Tasks extends Component {
     return this._tasks[name];
   }
 
+  /**
+   * Runs a task by spawning the projen CLI as a subprocess in the project's
+   * output directory.
+   *
+   * Unlike running a task in-process via `TaskRuntime`, this routes execution
+   * through the exact same entrypoint as running `projen <task>` on the command
+   * line. This keeps all task execution -- including cross-platform shell
+   * handling -- on a single, consistent path. It is primarily used to run
+   * post-synthesis steps such as installing dependencies.
+   *
+   * The *currently running* projen CLI is used (rather than a project-local
+   * installation). This avoids a bootstrap chicken-and-egg during `projen new`,
+   * where the project's dependencies -- including projen itself -- may not be
+   * installed yet at the time this runs.
+   *
+   * @param name The name of the task to run.
+   * @internal
+   */
+  public runTask(name: string) {
+    // Resolve the compiled CLI entrypoint relative to the package root (the
+    // same approach used by TaskRuntime for builtin tasks). This works both
+    // from the compiled `lib/` output and when running from `src/` under
+    // ts-jest, where a module-relative `./cli/index.js` would not exist.
+    const moduleRoot = path.dirname(require.resolve("../package.json"));
+    const cli = path.join(moduleRoot, "lib", "cli", "index.js");
+    const result = spawnSync(process.execPath, [cli, name], {
+      cwd: this.project.outdir,
+      stdio: "inherit",
+    });
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    if (result.status !== 0) {
+      throw new Error(
+        `Task "${name}" failed (exit code ${result.status ?? "unknown"}).`,
+      );
+    }
+  }
+
   public synthesize(): void {
     if (this.project.ejected) {
       // Insert a task-runner script so that tasks can be run after ejecting
@@ -125,6 +166,19 @@ export class Tasks extends Component {
         "755",
       );
     }
+  }
+
+  public resolveTasksManifest(resolver: IResolver): TasksManifest {
+    const obj = {
+      tasks: (() => this.renderTasks()) as any,
+      env: (() => this.renderEnv()) as any,
+    };
+
+    return (
+      resolver.resolve(obj, {
+        omitEmpty: true,
+      }) ?? undefined
+    );
   }
 
   private renderTasks() {

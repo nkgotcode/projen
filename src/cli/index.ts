@@ -1,16 +1,16 @@
 import { resolve } from "path";
 import * as yargs from "yargs";
-import newCommand from "./cmds/new";
-import { synth } from "./synth";
-import { discoverTaskCommands } from "./tasks";
 import {
   PROJEN_DIR,
   DEFAULT_PROJEN_RC_JS_FILENAME,
   PROJEN_VERSION,
 } from "../common";
 import * as logging from "../logging";
-import { TaskRuntime } from "../task-runtime";
 import { findUp, getNodeMajorVersion } from "../util";
+import newCommand from "./cmds/new";
+import { synth } from "./cmds/synth";
+import { discoverTaskCommands } from "./cmds/tasks";
+import { TaskRuntime } from "./task-runtime";
 
 async function main() {
   const ya = yargs;

@@ -10,8 +10,8 @@ import { mkdtemp, synthSnapshot } from "../util";
 // Suppress install
 jest
   .spyOn(
-    jest.requireActual("../../src/task-runtime").TaskRuntime.prototype,
-    "runTask",
+    jest.requireActual("../../src/tasks").Tasks.prototype,
+    "_runTaskViaCli",
   )
   .mockReturnValue(undefined as any);
 

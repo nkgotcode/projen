@@ -5,10 +5,9 @@ import { dirname, join, resolve } from "path";
 import * as path from "path";
 import { format } from "util";
 import { gray, underline } from "chalk";
-import { PROJEN_DIR } from "./common";
-import * as logging from "./logging";
-import type { TasksManifest, TaskSpec, TaskStep } from "./task-model";
-import { makeCrossPlatform } from "./util/tasks";
+import { PROJEN_DIR } from "../common";
+import * as logging from "../logging";
+import type { TasksManifest, TaskSpec, TaskStep } from "../tasks/model";
 
 // avoids a (false positive) esbuild warning about incorrect imports
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -182,7 +181,7 @@ class RunTask {
       for (const exec of execs) {
         let hasError = false;
 
-        let command = makeCrossPlatform(exec);
+        let command = exec;
 
         if (command.includes(QUOTED_ARGS_MARKER)) {
           // Poorly imitate bash quoted variable expansion. If "$@" is encountered in bash, elements of the arg array
@@ -208,7 +207,8 @@ class RunTask {
           });
           hasError = result.status !== 0;
         } catch (e) {
-          // This is the error 'shx' will throw
+          // a non-zero exit code is reported via `result.status` above; this
+          // catch handles errors thrown while attempting to spawn the command.
           if ((e as any)?.message?.startsWith("non-zero exit code:")) {
             hasError = true;
           }
@@ -359,16 +359,36 @@ class RunTask {
       );
     }
 
+    const spawnEnv = {
+      ...process.env,
+      ...this.env,
+      ...options.extraEnv,
+    };
+
+    // On Windows, the default shell is `cmd.exe`, which does not understand the
+    // POSIX-style commands projen tasks are written in (`cat`, `cp`, `mkdir -p`,
+    // `rm -rf`, ...). Route the command through dax's cross-platform shell
+    // (via a small bundled runner) so it behaves like it does under `bash`.
+    // On macOS/Linux we keep using the system shell directly, unchanged.
+    if (process.platform === "win32") {
+      const moduleRoot = dirname(require.resolve("../package.json"));
+      const runner = join(moduleRoot, "lib", "task-shell.js");
+      return spawnSync(process.execPath, [runner, options.command], {
+        ...options,
+        cwd,
+        shell: false,
+        stdio: "inherit",
+        env: spawnEnv,
+        ...options.spawnOptions,
+      });
+    }
+
     return spawnSync(options.command, {
       ...options,
       cwd,
       shell: true,
       stdio: "inherit",
-      env: {
-        ...process.env,
-        ...this.env,
-        ...options.extraEnv,
-      },
+      env: spawnEnv,
       ...options.spawnOptions,
     });
   }
